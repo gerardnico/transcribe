@@ -61,7 +61,7 @@ async def test_mcp_stdio_command():
     # Test cli call - run as a subprocess
     server_params = StdioServerParameters(
         command="uv",
-        args=["run", str(Path("../src/gerardnico/transcribe/cli.py")), "--home", str(transcribe_home), "mcp"],
+        args=["run", str(Path("src/gerardnico/transcribe/cli.py")), "--home", str(transcribe_home), "mcp"],
     )
 
     async with stdio_client(server_params) as (read, write):

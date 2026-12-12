@@ -6,6 +6,7 @@ from pathlib import Path
 import logging
 
 from gerardnico.transcribe.lang import LANG_ORIGINE
+from gerardnico.transcribe.url.url import Url
 
 logger = logging.getLogger(__name__)
 from urllib.parse import urlparse, ParseResult, parse_qs
@@ -125,17 +126,15 @@ def context_builder(
             service
         )
 
-    parsed_uri: ParseResult = urlparse(uri)
+    parsed_uri: Url = Url(uri)
     provider: Provider
     if not parsed_uri.scheme or parsed_uri.scheme == "file":
         provider = Provider.FILE
         id_value = f'{parsed_uri.path}'
     else:
-        apex_name = parsed_uri.netloc  # authority
-
-        # remove www. if present
-        if apex_name.startswith("www."):
-            apex_name = apex_name[4:]
+        apex_name = parsed_uri.apex_host  # authority
+        if apex_name is None:
+            raise ValueError(f"Url has no apex - {uri} not yet supported")
 
         # service name is the first part before the dot
         service_name = apex_name.split('.')[0]
@@ -164,8 +163,25 @@ def context_builder(
                 username = path_parts[0]
                 video_id = path_parts[2]
                 id_value = f"{username}-{video_id}"
+            case "linkedin":
+                provider = Provider.LINKEDIN
+                # https://www.linkedin.com/posts/barackobama_on-my-first-morning-in-the-oval-office-there-ugcPost-7534678946664325120-TVfc/
+                path_parts = [p for p in parsed_uri.path.split('/') if p]
+                if len(path_parts) != 2 and path_parts[0] != 'posts':
+                    raise ValueError("The linkedin url is not a valid post url")
+                post_parts = path_parts[1].split("_", 1)
+                username = post_parts[0]
+                video_id = post_parts[1]
+                id_value = f"{username}-{video_id}"
             case _:
-                raise ValueError(f"{service_name} not yet supported")
+                provider = Provider.THIRD
+                path_parts = [p for p in parsed_uri.path.split('/') if p]
+                video_id = path_parts[len(path_parts)-1]
+                if len(path_parts) > 1:
+                    username = path_parts[len(path_parts)-2]
+                else:
+                    username="anonymous"
+                id_value = f"{username}-{video_id}"
 
     runtime_directory = Path(f"{transcribe_home}/{provider.value}/{id_value}")
     runtime_directory.mkdir(parents=True, exist_ok=True)

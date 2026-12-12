@@ -7,6 +7,11 @@ tasks:
     cmds:
       - |
         copier update --vcs-ref HEAD .
+  # update dependency
+  deps-up:
+    cmds:
+      - |
+        uv remove yt-dlp && uv add yt-dlp
   install:
     cmds:
       - |
@@ -32,12 +37,9 @@ tasks:
     # example: task release -- --help
     cmds:
       - |
-        export OAUTH_CLIENT_ID=$(pass vault/google/transcribe/oauth-client-id)
-        export OAUTH_CLIENT_SECRET=$(pass vault/google/transcribe/oauth-client-secret)
         uv run python scripts/release.py release
   test:
     cmds:
-      # we cd in tests as JetBrains by default starts the test in the tests root directory
       # verbose: uv run pytest -v
       - |
-        cd tests && uv run --project .. pytest
+        uv run --project . pytest

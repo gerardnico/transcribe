@@ -34,18 +34,28 @@ Example:
 
 ## Start the next version
 
+Just open a terminal, [envrc](.envrc) does the rest
+
 ```bash
-task transcribe -- args
+transcribe
+```
+
+## Upgrade Dependencies
+
+```bash
+task deps-up
 ```
 
 ## Support / Debug
 
 ### Get the context information
 
-`--print-context`: show info without doing anything
+* `--print-context`: show info without doing anything
+* `--dry-run`: show the download command
 
 ```bash
 transcribe --print-context get https://www.tiktok.com/@xxx/video/xxx
+transcribe get --dry-run https://www.tiktok.com/@xxx/video/xxx
 ```
 
 ### This post may not be comfortable for some audiences. Log in for access

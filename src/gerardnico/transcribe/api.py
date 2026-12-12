@@ -44,6 +44,8 @@ class Provider(str, Enum):
     TIKTOK = ("tiktok", "tiktok.com")
     YOUTUBE = ("youtube", "youtube.com")
     TWITTER = ("twitter", "x.com")
+    LINKEDIN = ("linkedin", "linkedin.com")
+    THIRD = ("third", None)
     FILE = ("other", None)
 
     def __new__(cls, value: str, host: str | None):

@@ -7,7 +7,6 @@ version = "0.1.0"
 # https://github.com/yt-dlp/yt-dlp/releases
 # curl-cffi is for the impersonnation: https://github.com/yt-dlp/yt-dlp#impersonation
 dependencies = [
-  "yt-dlp[curl-cffi,default]==2026.08.19",
   "webvtt-py==0.5.1",
   "packaging==26.3",
   "typer==0.27.2",
@@ -16,6 +15,8 @@ dependencies = [
   "langcodes==3.5.1",
   "pillow==12.3.0",
   "inline-snapshot>=0.32.6",
+  "tldextract>=5.4.0",
+  "yt-dlp>=2026.11.23",
 ]
 
 [project.optional-dependencies]
