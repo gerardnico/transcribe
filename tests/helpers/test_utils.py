@@ -9,4 +9,13 @@ def get_tests_dir():
     :return:
     """
     current_file = Path(__file__).resolve()
-    return current_file.parent.parent.parent
+    return current_file.parent.parent
+
+
+def get_tests_dir_transcribe_home():
+    """Return a home to fake an already downloaded state"""
+    return get_tests_dir() / "fixtures" / "transcribe-home"
+
+def get_tests_project_dir():
+    """Return a home to fake an already downloaded state"""
+    return get_tests_dir().parent

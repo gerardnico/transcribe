@@ -135,7 +135,7 @@ def context_builder(
     if not parsed_uri.scheme or parsed_uri.scheme == "file":
         provider = Provider.FILE
         id_value = f'{parsed_uri.path}'
-        service_name="file"
+        service_name = "file"
     else:
         apex_name = parsed_uri.apex_host  # authority
         if apex_name is None:
@@ -188,8 +188,9 @@ def context_builder(
                 else:
                     username = "anonymous"
                 id_value = f"{username}-{video_id}"
+                service_name = apex_name.replace(".", "-")
 
-    runtime_directory = Path(f"{transcribe_home}/{provider.value}/{id_value}")
+    runtime_directory = Path(f"{transcribe_home}/{service_name}/{id_value}")
     runtime_directory.mkdir(parents=True, exist_ok=True)
 
     # Proxy

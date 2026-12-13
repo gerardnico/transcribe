@@ -73,5 +73,5 @@ where = ["src"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"        # enables automatic async detection
 testpaths = ["tests"]        # where pytest looks
-pythonpath = ["src", "tests"]         # add src/ to sys.path (src layout)
+pythonpath = ["."]  # lets tests do `from tests.utilities import ...`
 python_files = ["test_*.py"]

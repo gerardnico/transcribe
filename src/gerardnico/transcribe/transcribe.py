@@ -32,9 +32,7 @@ def get_transcript_from_request(request: Request) -> Response:
     actual_transcript_path = get_transcript_from_runtime_dir(request)
     if actual_transcript_path:
         logger.debug("Returning the transcript found in the runtime directory")
-        return Response(
-            path=actual_transcript_path
-        )
+        return Response(path=actual_transcript_path)
 
     # Trying by downloading only the transcript
     logger.info("Download the transcript")

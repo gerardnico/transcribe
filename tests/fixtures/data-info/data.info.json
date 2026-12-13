@@ -1,0 +1,35 @@
+{
+  "id": "ukytNKJyRbM",
+  "title": "CHAMOUXLAND : Graine de rappeuse (avec Jean-Pascal Zadi et Laure Calamy)",
+  "language": "fr-FR",
+  "automatic_cations": {
+    "fr-orig": [
+      {
+        "ext": "srt",
+        "url": "https://www.example.com/id?ext=vtt",
+        "name": "French (Original)",
+        "impersonate": true
+      },
+      {
+        "ext": "vtt",
+        "url": "https://www.example.com/id?ext=vtt",
+        "name": "French (Original)",
+        "impersonate": true
+      }
+    ],
+    "fr": [
+      {
+        "ext": "srt",
+        "url": "https://www.example.com/id?ext=srt",
+        "name": "French",
+        "impersonate": true
+      },
+      {
+        "ext": "vtt",
+        "url": "https://www.example.com/id?ext=vtt",
+        "name": "French",
+        "impersonate": true
+      }
+    ]
+  }
+}
