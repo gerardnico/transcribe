@@ -1,16 +1,20 @@
-from _pytest import pathlib
-from gerardnico.transcribe.api import McpTransport, localhost, Context, Service, Request, Provider
-from typing import Optional
+import logging
 import os
 from pathlib import Path
-import logging
+from typing import Optional
 
+from _pytest import pathlib
+
+from gerardnico.transcribe import env
+from gerardnico.transcribe.api import McpTransport, localhost, Context, Service, Request, Provider, TRANSCRIPT_PREFIX
 from gerardnico.transcribe.lang import LANG_ORIGINE
 from gerardnico.transcribe.url.url import Url
 
 logger = logging.getLogger(__name__)
-from urllib.parse import urlparse, ParseResult, parse_qs
+from urllib.parse import parse_qs
 import gerardnico.transcribe.lang as lang_package
+
+TRANSCRIBE_ENV_PREFIX = "TRANSCRIBE"
 
 
 def context_builder(
@@ -59,9 +63,10 @@ def context_builder(
     # Note that if we want to add a timestamp, we
     # * need to get the info.json first
     # or, we can add `%(upload_date>%Y-%m-%d)s` in a template
+
     transcribe_home = transcribe_home
     if not transcribe_home:
-        transcribe_home_env = os.environ.get('TRANSCRIBE_HOME')
+        transcribe_home_env = os.environ.get(f"{TRANSCRIBE_ENV_PREFIX}_HOME")
         if transcribe_home_env:
             transcribe_home = Path(transcribe_home_env)
         else:
@@ -122,15 +127,15 @@ def context_builder(
 
     # If we start the mcp server, there is no uri
     if not uri:
-        return Context(
-            service
-        )
+        return Context(service)
 
     parsed_uri: Url = Url(uri)
     provider: Provider
+    service_name: str
     if not parsed_uri.scheme or parsed_uri.scheme == "file":
         provider = Provider.FILE
         id_value = f'{parsed_uri.path}'
+        service_name="file"
     else:
         apex_name = parsed_uri.apex_host  # authority
         if apex_name is None:
@@ -139,6 +144,7 @@ def context_builder(
         # service name is the first part before the dot
         service_name = apex_name.split('.')[0]
 
+        # proxy
         match service_name:
             case "tiktok":
                 provider = Provider.TIKTOK
@@ -176,15 +182,25 @@ def context_builder(
             case _:
                 provider = Provider.THIRD
                 path_parts = [p for p in parsed_uri.path.split('/') if p]
-                video_id = path_parts[len(path_parts)-1]
+                video_id = path_parts[len(path_parts) - 1]
                 if len(path_parts) > 1:
-                    username = path_parts[len(path_parts)-2]
+                    username = path_parts[len(path_parts) - 2]
                 else:
-                    username="anonymous"
+                    username = "anonymous"
                 id_value = f"{username}-{video_id}"
 
     runtime_directory = Path(f"{transcribe_home}/{provider.value}/{id_value}")
     runtime_directory.mkdir(parents=True, exist_ok=True)
+
+    # Proxy
+    proxy: Url | None = None
+    proxy_envs = [
+        f"{TRANSCRIBE_ENV_PREFIX}_{service_name.upper()}_PROXY",
+        f"{TRANSCRIBE_ENV_PREFIX}_{service_name.upper()}_PROXY"
+    ]
+    proxy_env = env.get_first_env(proxy_envs)
+    if proxy_env is not None:
+        proxy = Url(proxy_env)
 
     if lang is None:
         if provider == Provider.YOUTUBE:
@@ -222,6 +238,7 @@ def context_builder(
             may_download_source=may_download_source,
             verbose=verbose,
             session_id=session_id,
-            dry_run=dry_run
+            dry_run=dry_run,
+            proxy=proxy
         )
     )

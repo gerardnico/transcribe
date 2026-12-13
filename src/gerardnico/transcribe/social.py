@@ -100,6 +100,13 @@ def get_args(request: Request, session_id: str | None, download: bool | None = F
             f"{langs_ytd}"
         ]
 
+    # proxy
+    if request.proxy is not None:
+        args += [
+            "--proxy",
+            f"{request.proxy}"
+        ]
+
     # session id is given only when an auth is needed
     session_id = session_id
     if not session_id:

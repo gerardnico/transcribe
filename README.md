@@ -117,6 +117,16 @@ The default value is `$HOME/.transcribe`. You can see it with the `---print-cont
 $env:TRANSCRIBE_HOME = "C:\tmp\transcribe"
 ```
 
+### PROXY
+
+Next to the standard `HTTP_PROXY` and `HTTPS_PROXY` environment, Transcribe supports specific domain request proxy.
+
+Example:
+
+* `TRANSCRIBE_TIKTOK_PROXY` for a proxy for TikTok
+* `TRANSCRIBE_YOUTUBE_PROXY` for a proxy for YouTube
+* `TRANSCRIBE_EXAMPLE_PROXY` for a proxy for `example.com`
+
 ### Mcp Servers Config
 
 Example for a [local stdio server](#mcp-local-stdio-server)

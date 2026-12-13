@@ -4,6 +4,7 @@ from enum import Enum
 from pathlib import Path
 
 from gerardnico.transcribe.error import AppError
+from gerardnico.transcribe.url.url import Url
 
 logger = logging.getLogger(__name__)
 
@@ -89,6 +90,8 @@ class Request:
     """
     dry_run: bool = False
     """Run without executing any command"""
+    proxy: Url | None = None
+    """The proxy to be used"""
 
 
 @dataclass
