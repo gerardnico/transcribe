@@ -3,7 +3,7 @@ from tests.helpers.test_utils import get_tests_dir
 
 
 def test_get_image_extension():
-    # Tiktok error that returns .image file
+    # TikTok error that returns .image file
     image = get_tests_dir() / "fixtures" / "images" / "thumbnail.image"
     extension = pillow_image.get_image_extension(image)
     assert extension == ".jpg", "The image is a jpeg"

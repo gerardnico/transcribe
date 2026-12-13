@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 
 # orig is a lang suffix of YouTube
 # it the video is in nl, you get 2 subtitles, `nl` and `nl-orig`
-LANG_ORIGINE = "orig"
+YOUTUBE_LANG_ORIGIN = "orig"
 
 def normalize_transcript_path(path: Path) -> "Path":
     """
@@ -26,7 +26,7 @@ def normalize_transcript_path(path: Path) -> "Path":
 
     locale_part = parts[-2]
 
-    if locale_part == LANG_ORIGINE:
+    if locale_part == YOUTUBE_LANG_ORIGIN:
         return path
 
     try:

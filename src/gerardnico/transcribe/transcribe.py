@@ -21,7 +21,9 @@ def get_transcript_from_yt_dlp(request, video_download: bool | None = None) -> t
         final_error = e
     # Post processing (vtt file, transcribe)
     post_processing(request)
-    return get_transcript_from_runtime_dir(request), final_error
+    # Return any transcript (case of bad lang requested)
+    strict_lang = False
+    return get_transcript_from_runtime_dir(request, strict_lang=strict_lang), final_error
 
 
 def get_transcript_from_request(request: Request) -> Response:
@@ -29,7 +31,7 @@ def get_transcript_from_request(request: Request) -> Response:
         raise Exception("File processing is not yet implemented")
 
     # Check if we have it locally
-    actual_transcript_path = get_transcript_from_runtime_dir(request)
+    actual_transcript_path = get_transcript_from_runtime_dir(request, strict_lang=True)
     if actual_transcript_path:
         logger.debug("Returning the transcript found in the runtime directory")
         return Response(path=actual_transcript_path)
@@ -71,12 +73,16 @@ def get_transcript_from_request(request: Request) -> Response:
     )
 
 
-def get_transcript_from_runtime_dir(request: Request) -> Path | None:
+def get_transcript_from_runtime_dir(request: Request, strict_lang: bool) -> Path | None:
     """
+    :param strict_lang: the lang is part of the filter
     :param request: the request data
     :return: the local transcript path or empty if none was found
     """
     subtitle_path: Path | None = None
+    """The subtitle in the requested lang"""
+    subtitle_path_other_lang: Path | None = None
+    """The subtitle in another lang (case of subtitle downloaded but bad lang requested)"""
     for item in request.runtime_directory.iterdir():
         item: Path
         if not item.is_file():
@@ -86,13 +92,18 @@ def get_transcript_from_runtime_dir(request: Request) -> Path | None:
             continue
         if not item.suffix.lower() == '.txt':
             continue
+        subtitle_path_other_lang = item
         if request.lang is not None:
             subtitle_language = Path(item.name).stem.split(".", )[2]
             if request.lang != subtitle_language:
                 continue
         subtitle_path = item
         break
-    return subtitle_path
+    if subtitle_path is not None:
+        return subtitle_path
+    if strict_lang:
+        return None
+    return subtitle_path_other_lang
 
 
 def list_transcripts(request: Request):

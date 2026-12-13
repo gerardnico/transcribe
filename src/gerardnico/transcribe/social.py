@@ -7,6 +7,7 @@ from pathlib import Path
 import yt_dlp
 from gerardnico.transcribe.api import Request, TRANSCRIPT_PREFIX, Provider
 from gerardnico.transcribe.error import AppError
+from gerardnico.transcribe.lang import YOUTUBE_LANG_ORIGIN
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +65,6 @@ def get_args(request: Request, session_id: str | None, download: bool | None = F
     case_insensitivity_flag = "(?i)"
     lang_separator = ','
     found_orig = False
-    orig = "orig"
 
     # YouTube block by video once you are blocked, it can take time,
     # but it will work with another video
@@ -85,16 +85,15 @@ def get_args(request: Request, session_id: str | None, download: bool | None = F
     # --sub-langs "en.*,ja" (where "en.*" is a regex pattern that matches "en" followed by 0 or more of any character).
     # You can prefix the language code with a "-" to exclude it from the requested languages, e.g.
     # --sub-langs all,-live_chat. Use --list-subs for a list of available language tags
-    if not request.lang is None:
-        if request.lang == orig:
-            found_orig = True
-            langs_regexp.append(f"{case_insensitivity_flag}.*-{orig}.*")
+    final_lang = request.lang
+    if request.provider == "youtube" and final_lang is None:
+        final_lang = YOUTUBE_LANG_ORIGIN
+    if final_lang is not None:
+        if final_lang == YOUTUBE_LANG_ORIGIN:
+            langs_regexp.append(f"{case_insensitivity_flag}.*-{YOUTUBE_LANG_ORIGIN}.*")
         else:
-            langs_regexp.append(f"{case_insensitivity_flag}{request.lang}.*")
+            langs_regexp.append(f"{case_insensitivity_flag}{final_lang}.*")
         langs_ytd = lang_separator.join(langs_regexp)
-        # Don't download the orig subtitle if not specified
-        if found_orig == False and request.provider == "youtube":
-            langs_ytd = f"{langs_ytd}{lang_separator}-.*-{orig}.*"
         args += [
             "--sub-langs",
             f"{langs_ytd}"

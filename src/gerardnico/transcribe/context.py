@@ -7,7 +7,7 @@ from _pytest import pathlib
 
 from gerardnico.transcribe import env
 from gerardnico.transcribe.api import McpTransport, localhost, Context, Service, Request, Provider, TRANSCRIPT_PREFIX
-from gerardnico.transcribe.lang import LANG_ORIGINE
+from gerardnico.transcribe.lang import YOUTUBE_LANG_ORIGIN
 from gerardnico.transcribe.url.url import Url
 
 logger = logging.getLogger(__name__)
@@ -203,13 +203,7 @@ def context_builder(
     if proxy_env is not None:
         proxy = Url(proxy_env)
 
-    if lang is None:
-        if provider == Provider.YOUTUBE:
-            lang = LANG_ORIGINE
-        else:
-            # we let yt-dlp decide, normally the spoken language of the video
-            lang = None
-    else:
+    if lang is not None:
         lang = lang_package.normalize_lang(lang)
 
     # Compute derived properties
