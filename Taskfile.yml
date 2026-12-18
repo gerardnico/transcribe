@@ -12,6 +12,7 @@ tasks:
     cmds:
       - |
         uv remove yt-dlp && uv add yt-dlp
+      - task install
   install:
     cmds:
       - |
